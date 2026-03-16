@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:LoanTracker.Views"
+       x:Class="LoanTracker.AppShell"
+       FlyoutBehavior="Disabled"
+       Shell.NavBarIsVisible="True"
+       Shell.BackgroundColor="#F8F8FA"
+       Shell.ForegroundColor="#1A1A2E"
+       Shell.TitleColor="#1A1A2E">
+
+    <ShellContent
+        ContentTemplate="{DataTemplate views:LoansPage}"
+        Route="loans"/>
+
+</Shell>

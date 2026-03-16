@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LoanTracker.ViewModels"
+             x:Class="LoanTracker.Views.LoanFormPage"
+             x:DataType="vm:LoanFormViewModel"
+             Title="{Binding PageTitle}"
+             BackgroundColor="#F8F8FA">
+
+    <ScrollView Padding="16">
+        <VerticalStackLayout Spacing="16">
+
+            <!-- Borrower Name -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="BORROWER NAME *" FontSize="11" FontAttributes="Bold" TextColor="#888"/>
+                <Entry Text="{Binding BorrowerName}" Placeholder="John Doe"
+                       FontSize="15" BackgroundColor="White"/>
+            </VerticalStackLayout>
+
+            <!-- Phone & Email -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="PHONE" FontSize="11" FontAttributes="Bold" TextColor="#888"/>
+                    <Entry Text="{Binding Phone}" Placeholder="+52 312..."
+                           Keyboard="Telephone" FontSize="15" BackgroundColor="White"/>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <Label Text="EMAIL" FontSize="11" FontAttributes="Bold" TextColor="#888"/>
+                    <Entry Text="{Binding Email}" Placeholder="email@..."
+                           Keyboard="Email" FontSize="15" BackgroundColor="White"/>
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Amount & Interest -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="LOAN AMOUNT *" FontSize="11" FontAttributes="Bold" TextColor="#888"/>
+                    <Entry Text="{Binding Amount}" Placeholder="10,000"
+                           Keyboard="Numeric" FontSize="15" BackgroundColor="White"/>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <Label Text="INTEREST RATE %" FontSize="11" FontAttributes="Bold" TextColor="#888"/>
+                    <Entry Text="{Binding InterestRate}" Placeholder="5"
+                           Keyboard="Numeric" FontSize="15" BackgroundColor="White"/>
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Dates -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                    <Label Text="START DATE" FontSize="11" FontAttributes="Bold" TextColor="#888"/>
+                    <DatePicker Date="{Binding StartDate}" FontSize="15"
+                                BackgroundColor="White"/>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                    <Label Text="NEXT DUE DATE" FontSize="11" FontAttributes="Bold" TextColor="#888"/>
+                    <DatePicker Date="{Binding NextDueDate}" FontSize="15"
+                                BackgroundColor="White"/>
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Frequency -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="PAYMENT FREQUENCY" FontSize="11" FontAttributes="Bold" TextColor="#888"/>
+                <Picker ItemsSource="{Binding Frequencies}"
+                        SelectedItem="{Binding PaymentFrequency}"
+                        FontSize="15" BackgroundColor="White"/>
+            </VerticalStackLayout>
+
+            <!-- Notes -->
+            <VerticalStackLayout Spacing="4">
+                <Label Text="NOTES" FontSize="11" FontAttributes="Bold" TextColor="#888"/>
+                <Editor Text="{Binding Notes}" Placeholder="Collateral, special terms..."
+                        HeightRequest="100" FontSize="14" BackgroundColor="White"/>
+            </VerticalStackLayout>
+
+            <!-- Save Button -->
+            <Button Text="{Binding IsEditing, Converter={StaticResource BoolToSaveTextConverter}}"
+                    Command="{Binding SaveCommand}"
+                    BackgroundColor="#1A1A2E" TextColor="White"
+                    FontSize="16" FontAttributes="Bold"
+                    CornerRadius="12" HeightRequest="52" Margin="0,8,0,0"/>
+
+            <!-- Delete Button (edit mode only) -->
+            <Button Text="Delete Loan"
+                    Command="{Binding DeleteCommand}"
+                    IsVisible="{Binding IsEditing}"
+                    BackgroundColor="Transparent" TextColor="#C62828"
+                    BorderColor="#FFCDD2" BorderWidth="1.5"
+                    FontSize="14" FontAttributes="Bold"
+                    CornerRadius="12" HeightRequest="48"/>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:LoanTracker.ViewModels"
+             xmlns:models="clr-namespace:LoanTracker.Models"
+             x:Class="LoanTracker.Views.LoansPage"
+             x:DataType="vm:LoansViewModel"
+             Title="Loan Tracker"
+             BackgroundColor="#F8F8FA">
+
+    <Shell.TitleView>
+        <Label Text="Loan Tracker" FontSize="22" FontAttributes="Bold" TextColor="#1A1A2E"
+               VerticalOptions="Center" Margin="8,0"/>
+    </Shell.TitleView>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+
+        <!-- Summary Cards -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+              Padding="16,12,16,4" ColumnSpacing="10" RowSpacing="10">
+
+            <Frame Grid.Row="0" Grid.Column="0" Padding="14" CornerRadius="14"
+                   BorderColor="Transparent" BackgroundColor="White" HasShadow="False">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="💰 Outstanding" FontSize="11" TextColor="#888" FontAttributes="Bold"/>
+                    <Label Text="{Binding TotalOutstanding, StringFormat='${0:N2}'}"
+                           FontSize="18" FontAttributes="Bold" TextColor="#1A1A2E"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame Grid.Row="0" Grid.Column="1" Padding="14" CornerRadius="14"
+                   BorderColor="Transparent" BackgroundColor="White" HasShadow="False">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="✅ Collected" FontSize="11" TextColor="#888" FontAttributes="Bold"/>
+                    <Label Text="{Binding TotalCollected, StringFormat='${0:N2}'}"
+                           FontSize="18" FontAttributes="Bold" TextColor="#2E7D32"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame Grid.Row="1" Grid.Column="0" Padding="14" CornerRadius="14"
+                   BorderColor="Transparent" BackgroundColor="White" HasShadow="False">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="⚠️ Overdue" FontSize="11" TextColor="#888" FontAttributes="Bold"/>
+                    <Label Text="{Binding OverdueCount}" FontSize="20"
+                           FontAttributes="Bold" TextColor="#C62828"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame Grid.Row="1" Grid.Column="1" Padding="14" CornerRadius="14"
+                   BorderColor="Transparent" BackgroundColor="White" HasShadow="False">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="📅 Due This Week" FontSize="11" TextColor="#888" FontAttributes="Bold"/>
+                    <Label Text="{Binding DueThisWeekCount}" FontSize="20"
+                           FontAttributes="Bold" TextColor="#E65100"/>
+                </VerticalStackLayout>
+            </Frame>
+        </Grid>
+
+        <!-- Search -->
+        <Frame Grid.Row="1" Margin="16,8" Padding="0" CornerRadius="12"
+               BorderColor="#E0E0E0" BackgroundColor="White" HasShadow="False">
+            <SearchBar Placeholder="Search by name or phone..."
+                       Text="{Binding SearchQuery}"
+                       BackgroundColor="Transparent"
+                       CancelButtonColor="#888"
+                       FontSize="14"/>
+        </Frame>
+
+        <!-- Filter Chips -->
+        <ScrollView Grid.Row="2" Orientation="Horizontal" HorizontalScrollBarVisibility="Never"
+                     Margin="16,4,0,8">
+            <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Filters}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <Frame Padding="8,6" CornerRadius="16" HasShadow="False"
+                               BorderColor="Transparent" BackgroundColor="#EEEEEE">
+                            <Label Text="{Binding .}" FontSize="12" FontAttributes="Bold"
+                                   TextColor="#555"/>
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:LoansViewModel}}, Path=LoadDataCommand}"/>
+                            </Frame.GestureRecognizers>
+                        </Frame>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- Empty State -->
+        <VerticalStackLayout Grid.Row="3" IsVisible="{Binding IsEmpty}"
+                             HorizontalOptions="Center" Spacing="8" Padding="20,40">
+            <Label Text="📋" FontSize="48" HorizontalOptions="Center"/>
+            <Label Text="No loans yet" FontSize="22" FontAttributes="Bold"
+                   TextColor="#1A1A2E" HorizontalOptions="Center"/>
+            <Label Text="Start tracking your lending business by adding your first loan."
+                   FontSize="14" TextColor="#888" HorizontalTextAlignment="Center"
+                   MaximumWidthRequest="260" LineBreakMode="WordWrap"/>
+        </VerticalStackLayout>
+
+        <!-- Loan List -->
+        <CollectionView Grid.Row="4"
+                         ItemsSource="{Binding Loans}"
+                         SelectionMode="Single"
+                         SelectionChangedCommand="{Binding GoToLoanDetailCommand}"
+                         SelectionChangedCommandParameter="{Binding SelectedItem, Source={RelativeSource Self}}"
+                         Margin="16,0">
+
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="10"/>
+            </CollectionView.ItemsLayout>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Loan">
+                    <Frame Padding="16" CornerRadius="16" BorderColor="#F0F0F0"
+                           BackgroundColor="White" HasShadow="False">
+                        <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="*,Auto"
+                              RowSpacing="8">
+
+                            <!-- Name & Status -->
+                            <Label Grid.Row="0" Grid.Column="0"
+                                   Text="{Binding BorrowerName}"
+                                   FontSize="16" FontAttributes="Bold" TextColor="#1A1A2E"
+                                   LineBreakMode="TailTruncation"/>
+
+                            <Frame Grid.Row="0" Grid.Column="1" Padding="6,3"
+                                   CornerRadius="12" HasShadow="False"
+                                   BorderColor="Transparent"
+                                   BackgroundColor="{Binding StatusColor, Converter={StaticResource ColorToLightBgConverter}}">
+                                <Label Text="{Binding Status}" FontSize="10"
+                                       FontAttributes="Bold" TextColor="{Binding StatusColor}"
+                                       TextTransform="Uppercase"/>
+                            </Frame>
+
+                            <!-- Balance -->
+                            <HorizontalStackLayout Grid.Row="1" Grid.Column="0"
+                                                    Grid.ColumnSpan="2" Spacing="8">
+                                <Label Text="{Binding RemainingBalance, StringFormat='${0:N2}'}"
+                                       FontSize="20" FontAttributes="Bold" TextColor="#1A1A2E"/>
+                                <Label Text="{Binding TotalOwed, StringFormat='of ${0:N2}'}"
+                                       FontSize="13" TextColor="#999" VerticalOptions="End"
+                                       Margin="0,0,0,2"/>
+                            </HorizontalStackLayout>
+
+                            <!-- Progress Bar -->
+                            <Frame Grid.Row="2" Grid.ColumnSpan="2" Padding="0"
+                                   CornerRadius="4" HasShadow="False"
+                                   BackgroundColor="#F0F0F0" HeightRequest="6">
+                                <BoxView HeightRequest="6" CornerRadius="4"
+                                         Color="{Binding StatusColor}"
+                                         WidthRequest="{Binding ProgressPercent}"
+                                         HorizontalOptions="Start"/>
+                            </Frame>
+
+                            <!-- Due Text -->
+                            <Label Grid.Row="3" Grid.Column="0"
+                                   Text="{Binding DueText}" FontSize="12"
+                                   FontAttributes="Bold" TextColor="#888"/>
+                            <Label Grid.Row="3" Grid.Column="1"
+                                   Text="{Binding ProgressPercent, StringFormat='{0:F0}% paid'}"
+                                   FontSize="11" TextColor="#AAA"/>
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- FAB -->
+        <Button Grid.Row="5" Text="+" FontSize="28" FontAttributes="Bold"
+                WidthRequest="56" HeightRequest="56" CornerRadius="28"
+                BackgroundColor="#1A1A2E" TextColor="White"
+                HorizontalOptions="End" VerticalOptions="End"
+                Margin="0,0,24,24"
+                Command="{Binding GoToAddLoanCommand}"
+                Shadow="{Shadow Brush='#40000000', Offset='0,4', Radius=12}"/>
+    </Grid>
+
+</ContentPage>

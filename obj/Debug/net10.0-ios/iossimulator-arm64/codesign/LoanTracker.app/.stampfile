@@ -1,0 +1,1 @@
+-v --force --timestamp=none --sign - --entitlements /Users/joselops/Desktop/LoanTracker/obj/Debug/net10.0-ios/iossimulator-arm64/Entitlements.xcent /Users/joselops/Desktop/LoanTracker/bin/Debug/net10.0-ios/iossimulator-arm64/LoanTracker.app
